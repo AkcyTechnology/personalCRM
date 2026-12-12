@@ -46,7 +46,7 @@ export default function ContactReminders({ contact, onChange }: Props) {
           <View key={r.id} style={styles.item}>
             <Ionicons name="alarm-outline" size={18} color={colors.primary} />
             <View style={styles.itemText}>
-              <Text style={styles.itemTitle} numberOfLines={2}>{r.note || t("Hatırlatıcı")}</Text>
+              <Text style={styles.itemTitle} numberOfLines={2}>{r.next ? `${t("Sıradaki adım")}: ` : ""}{r.note || t("Hatırlatıcı")}</Text>
               <Text style={styles.itemSub}>{`${formatLongTR(parseISODate(r.date) ?? new Date())} · ${r.time}`}</Text>
             </View>
             <TouchableOpacity

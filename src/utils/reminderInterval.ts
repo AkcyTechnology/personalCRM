@@ -63,3 +63,17 @@ export function intervalLabel(days: number): string {
   if (preset) return t(preset.label);
   return t("Her {days} günde bir", { days });
 }
+
+/** Short frequency tag for lists: "Haftalık", "Aylık", "3 ayda bir" … */
+export function frequencyLabel(days: number): string {
+  switch (days) {
+    case 7: return t("Haftalık");
+    case 14: return t("2 haftada bir");
+    case 30: return t("Aylık");
+    case 60: return t("2 ayda bir");
+    case 90: return t("3 ayda bir");
+    case 180: return t("6 ayda bir");
+    case 365: return t("Yıllık");
+    default: return t("{days} günde bir", { days });
+  }
+}

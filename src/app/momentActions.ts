@@ -7,6 +7,7 @@ import { peopleThisWeek, treeState, TREE_STAGES, weeklyStreak } from "../utils/e
 import { markGlow } from "./glow";
 import { bucket, track } from "../utils/analytics";
 import { t } from "../i18n";
+import { askNextStep, dismissNextStep } from "../components/NextStep";
 
 function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || name;
@@ -70,10 +71,13 @@ export async function logMoment(
     onChange?.(saved);
     setTimeout(() => {
       showUndoToast(t("Görüşme kaydedildi"), async () => {
+        dismissNextStep();
         const restored = await updateContact(contact.id!, snapshot);
         onChange?.(restored);
       });
     }, 1600);
+    // After the celebration: "Bir sonraki adım ne?"
+    if (saved) setTimeout(() => askNextStep(saved), 1900);
     return saved;
   } catch {
     showToast(t("Kaydedilemedi. Lütfen tekrar dene."));

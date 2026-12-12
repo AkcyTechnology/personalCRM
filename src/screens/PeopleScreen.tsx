@@ -21,6 +21,7 @@ import { loadContacts, deleteContacts, reorderContacts, addContacts, snoozeConta
 import { loadSettings } from "../data/userSettings";
 import { DEFAULT_RELATIONSHIPS, loadCustomRelationships } from "../data/relationshipTypes";
 import { duplicateIds } from "../utils/duplicateContact";
+import { effectiveIntervalDays, frequencyLabel } from "../utils/reminderInterval";
 import Avatar from "../components/Avatar";
 import LogInteractionModal from "../components/LogInteractionModal";
 import SnoozeModal from "../components/SnoozeModal";
@@ -559,6 +560,16 @@ function PersonRow({
         <Text style={styles.name} numberOfLines={2}>{item.fullName}</Text>
         {subtitle ? <Text style={styles.meta} numberOfLines={1}>{subtitle}</Text> : null}
         <View style={styles.statusLine}>
+          {item.reminderEnabled === false ? (
+            <View style={[styles.freqChip, styles.freqOff]} accessible accessibilityLabel={t("Hatırlatma kapalı")}>
+              <Ionicons name="notifications-off-outline" size={11} color={warm.textSub} />
+            </View>
+          ) : (
+            <View style={styles.freqChip} accessible accessibilityLabel={t("Görüşme sıklığı: {freq}", { freq: frequencyLabel(effectiveIntervalDays(item, threshold)) })}>
+              <Ionicons name="repeat" size={11} color={warm.primary} />
+              <Text style={styles.freqText}>{frequencyLabel(effectiveIntervalDays(item, threshold))}</Text>
+            </View>
+          )}
           <Text style={styles.meta}>{last}</Text>
           {due && !selectMode ? (
             <View style={styles.duePill}>
@@ -857,6 +868,12 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, minWidth: 0, gap: 1 },
   name: { ...ts.name, color: warm.text },
   statusLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 },
+  freqChip: {
+    flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, paddingVertical: 2,
+    borderRadius: 8, backgroundColor: warm.selectedSoft,
+  },
+  freqOff: { backgroundColor: warm.border },
+  freqText: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 15, color: warm.primary },
   duePill: {
     flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4,
     borderRadius: 10, backgroundColor: warm.selectedSoft,

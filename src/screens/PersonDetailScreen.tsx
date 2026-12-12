@@ -23,7 +23,7 @@ import { loadSettings } from "../data/userSettings";
 import type { ContactForm, InteractionType } from "./AddContactScreen";
 import { colors } from "../theme/colors";
 import { radius } from "../theme/radius";
-import { effectiveIntervalDays, intervalLabel, INTERVAL_PRESETS } from "../utils/reminderInterval";
+import { effectiveIntervalDays, frequencyLabel, intervalLabel, INTERVAL_PRESETS } from "../utils/reminderInterval";
 import { healthScore as centralHealthScore, healthScoreColor, healthScoreLabel } from "../utils/healthScore";
 import { showToast, showUndoToast } from "../components/Toast";
 import { hapticWarning } from "../utils/haptics";
@@ -35,6 +35,7 @@ import MessageComposer from "../components/MessageComposer";
 import Avatar from "../components/Avatar";
 import AvatarPicker from "../components/AvatarPicker";
 import ContactReminders from "../components/ContactReminders";
+import { NextStepCard, onNextStepChange } from "../components/NextStep";
 import { confirmDialog } from "../utils/confirm";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PersonDetail">;
@@ -132,6 +133,9 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const pendingAction = useRef<InteractionType | null>(null);
+
+  // A next step set from the after-moment prompt shows here right away.
+  useEffect(() => onNextStepChange((c) => { if (c.id && c.id === contact.id) setContact(c as EditableContact); }), [contact.id]);
 
   useEffect(() => {
     loadSettings().then((s) => setGlobalThreshold(s.reachOutThresholdDays || 14));
@@ -388,11 +392,23 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
               {contact.jobTitle || contact.company ? (
                 <Text style={styles.subtitle}>{[contact.jobTitle, contact.company].filter(Boolean).join(" · ")}</Text>
               ) : null}
-              {contact.relationship ? (
-                <View style={styles.relationPill}>
-                  <Text style={styles.relationText}>{tv(contact.relationship)}</Text>
-                </View>
-              ) : null}
+              <View style={styles.pillRow}>
+                {contact.relationship ? (
+                  <View style={styles.relationPill}>
+                    <Text style={styles.relationText}>{tv(contact.relationship)}</Text>
+                  </View>
+                ) : null}
+                <TouchableOpacity
+                  style={styles.freqPill}
+                  onPress={() => setIntervalPickerOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={contact.reminderEnabled === false ? t("Hatırlatma kapalı") : t("Görüşme sıklığı: {freq}", { freq: frequencyLabel(interval) })}
+                  accessibilityHint={t("Görüşme sıklığını değiştir")}
+                >
+                  <Ionicons name={contact.reminderEnabled === false ? "notifications-off-outline" : "repeat"} size={14} color={colors.primary} />
+                  <Text style={styles.freqText}>{contact.reminderEnabled === false ? t("Hatırlatma kapalı") : frequencyLabel(interval)}</Text>
+                </TouchableOpacity>
+              </View>
             </>
           )}
 
@@ -438,6 +454,8 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
             <Text style={styles.contactedText}>{t("Görüştüm")}</Text>
           </TouchableOpacity>
         </View>
+
+        <NextStepCard contact={contact} onChange={(c) => setContact(c as EditableContact)} />
 
         <View style={styles.tabsWrap}>
           <TabButton title={t("Geçmiş")} active={activeTab === "timeline"} onPress={() => setActiveTab("timeline")} />
@@ -835,7 +853,10 @@ const styles = StyleSheet.create({
   },
   name: { marginTop: 14, fontSize: 25, fontWeight: "900", color: TEXT, textAlign: "center" },
   subtitle: { marginTop: 5, color: MUTED, fontSize: 13, textAlign: "center" },
-  relationPill: { marginTop: 12, backgroundColor: SOFT_PURPLE, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
+  pillRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 },
+  freqPill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.primarySoft },
+  freqText: { fontSize: 13, fontWeight: "600", color: colors.primary },
+  relationPill: { backgroundColor: SOFT_PURPLE, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
   relationText: { color: PURPLE, fontSize: 12, fontWeight: "900" },
 
   healthMiniCard: {

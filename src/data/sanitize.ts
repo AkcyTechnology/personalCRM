@@ -1,4 +1,4 @@
-import type { ContactForm, DatedReminder, Interaction, InteractionType, SpecialDay } from "../screens/AddContactScreen";
+import type { ContactForm, DatedReminder, DealStage, Interaction, InteractionType, SpecialDay } from "../screens/AddContactScreen";
 import type { CardShow, UserSettings } from "./userSettings";
 import { isKnownAvatar } from "./avatars";
 import { parseBirthday } from "../utils/dates";
@@ -17,6 +17,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DAY_MONTH = /^\d{2}\/\d{2}(\/\d{4})?$/;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 const TYPES: InteractionType[] = ["call", "whatsapp", "email", "meeting", "message", "other"];
+const STAGES: DealStage[] = ["met", "talked", "proposal", "won"];
 
 const LIMITS = { contacts: 10_000, interactions: 5_000, reminders: 200, specialDays: 50, socials: 20, extraPhones: 10 };
 
@@ -64,7 +65,7 @@ function reminders(v: unknown): DatedReminder[] {
     const o = obj(raw);
     const date = o && isoDate(o.date);
     if (!o || !date || typeof o.time !== "string" || !TIME.test(o.time)) continue;
-    out.push({ id: safeId(o.id) ?? freshId("r"), date, time: o.time, note: str(o.note, 500), done: o.done === true });
+    out.push({ id: safeId(o.id) ?? freshId("r"), date, time: o.time, note: str(o.note, 500), done: o.done === true, ...(o.next === true ? { next: true } : {}) });
   }
   return out;
 }
@@ -124,6 +125,7 @@ export function sanitizeContact(raw: unknown): ContactForm | null {
     extraPhones: arr(c.extraPhones).filter((p): p is string => typeof p === "string").map((p) => p.slice(0, 40)).slice(0, LIMITS.extraPhones),
     reminders: reminders(c.reminders),
     specialDays: specialDays(c.specialDays),
+    stage: STAGES.includes(c.stage as DealStage) ? (c.stage as DealStage) : undefined,
   };
 }
 

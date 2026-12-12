@@ -196,6 +196,36 @@ export async function addReminder(contactId: string, r: Omit<DatedReminder, "id"
   }));
 }
 
+/** The person's open "sıradaki adım", if any. */
+export function nextStepOf(c: ContactForm): DatedReminder | undefined {
+  return (c.reminders ?? []).find((r) => r.next && !r.done);
+}
+
+/**
+ * Sets the one next step for a person: any open next step is replaced (not
+ * stacked). It is a dated reminder, so it gets a notification like any other.
+ */
+export async function setNextStep(contactId: string, step: { date: string; time?: string; note: string }): Promise<ContactForm | undefined> {
+  return updateContact(contactId, (c) => ({
+    reminders: [
+      ...(c.reminders ?? []).filter((r) => !(r.next && !r.done)),
+      { id: generateId(), date: step.date, time: step.time ?? "09:00", note: step.note.trim(), next: true },
+    ].sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)),
+  }));
+}
+
+/** Marks the open next step done (not a logged moment). */
+export async function completeNextStep(contactId: string): Promise<ContactForm | undefined> {
+  return updateContact(contactId, (c) => ({
+    reminders: (c.reminders ?? []).map((r) => (r.next && !r.done ? { ...r, done: true } : r)),
+  }));
+}
+
+/** Business mode: moves a person to a pipeline stage (undefined removes them). */
+export async function setStage(contactId: string, stage: ContactForm["stage"]): Promise<ContactForm | undefined> {
+  return updateContact(contactId, { stage });
+}
+
 /** Marks a reminder done. This is not a logged moment — no interaction is created. */
 export async function completeReminder(contactId: string, reminderId: string): Promise<ContactForm | undefined> {
   return updateContact(contactId, (c) => ({

@@ -10,6 +10,7 @@ import AppLock from './src/app/AppLock';
 import LanguageGate from './src/app/LanguageGate';
 import ReminderSync from './src/app/ReminderSync';
 import WidgetSync from './src/app/WidgetSync';
+import { NextStepPromptHost } from './src/components/NextStep';
 import { navigationRef } from './src/navigation/navigationRef';
 import { colors, colorScheme } from './src/theme/colors';
 
@@ -32,6 +33,7 @@ export default function App() {
               <WidgetSync />
               <CelebrationHost />
               <PasswordPromptHost />
+              <NextStepPromptHost />
               <ToastHost />
             </NavigationContainer>
           </LanguageGate>

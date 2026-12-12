@@ -71,6 +71,8 @@ export type DatedReminder = {
   time: string;
   note: string;
   done?: boolean;
+  /** This reminder is the person's "sıradaki adım" (at most one open per person). */
+  next?: boolean;
 };
 
 export type SpecialDay = {
@@ -119,7 +121,11 @@ export type ContactForm = {
   reminders?:             DatedReminder[];
   /** Days that matter besides the birthday (anniversary, name day…). */
   specialDays?:           SpecialDay[];
+  /** Business mode: where this person is in the opportunity pipeline. */
+  stage?:                 DealStage;
 };
+
+export type DealStage = "met" | "talked" | "proposal" | "won";
 
 const EMPTY: ContactForm = {
   fullName:        "",

@@ -32,6 +32,9 @@ import AnalyticsConsent from "../components/AnalyticsConsent";
 import CountUp from "../components/CountUp";
 import Avatar from "../components/Avatar";
 import { InfoSheet, MomentTimeline, PillButton, PlanSheet, SectionHeader, LinkButton, WeekStrip } from "../components/Dashboard";
+import { todayList, dueLabel } from "../utils/nextStep";
+import { completeNextStep } from "../data/contacts";
+import { askNextStep } from "../components/NextStep";
 import { firstNameOf, nextDays, recentMoments, trName, weekPlans, type Plan } from "../utils/homeData";
 import { reasonText } from "./ShuffleScreen";
 import { track } from "../utils/analytics";
@@ -107,6 +110,7 @@ export default function HomeScreen({ navigation }: any) {
       week: nextDays(now),
       plans: weekPlans(contacts, now),
       recent: recentMoments(contacts, 4, now),
+      todo: todayList(contacts, now),
     };
   }, [contacts, threshold]);
 
@@ -216,6 +220,48 @@ export default function HomeScreen({ navigation }: any) {
                     <Ionicons name="shuffle" size={22} color={H.text} />
                   </TouchableOpacity>
                 </View>
+              </View>
+            </Appear>
+          ) : null}
+
+          {/* ── Today's next steps (due today or late) ── */}
+          {data.todo.length > 0 ? (
+            <Appear index={1}>
+              <SectionHeader
+                title={t("Bugün yapılacaklar")}
+                right={<Text style={styles.meta}>{data.todo.length}</Text>}
+              />
+              <View style={styles.list}>
+                {data.todo.slice(0, 6).map((it, i, arr) => (
+                  <View key={it.step.id} style={[styles.todoRow, i < arr.length - 1 && styles.sparkDivider]}>
+                    <TouchableOpacity
+                      style={styles.todoMain}
+                      onPress={() => goToContact(it.contact)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${it.contact.fullName}: ${it.step.note || t("Hatırlatıcı")}, ${dueLabel(it.step.date)}`}
+                    >
+                      <Avatar name={it.contact.fullName} avatarId={it.contact.avatarId} size={36} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.name} numberOfLines={1}>{it.step.note || t("Hatırlatıcı")}</Text>
+                        <Text style={[styles.meta, it.late > 0 && { color: colors.danger }]} numberOfLines={1}>
+                          {`${firstName(it.contact.fullName)} · ${dueLabel(it.step.date)}`}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.todoCheck}
+                      onPress={async () => {
+                        if (!it.contact.id) return;
+                        const saved = await completeNextStep(it.contact.id);
+                        if (saved) askNextStep(saved, { afterDone: true });
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("Tamamlandı: {step}", { step: it.step.note || t("Hatırlatıcı") })}
+                    >
+                      <Ionicons name="checkmark" size={20} color={H.primary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
               </View>
             </Appear>
           ) : null}
@@ -680,6 +726,9 @@ const styles = StyleSheet.create({
   planRow: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 8 },
 
   face: { width: 68, alignItems: "center", gap: 4 },
+  todoRow: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6 },
+  todoMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
+  todoCheck: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colors.primaryBorder, alignItems: "center", justifyContent: "center" },
   faceName: { fontSize: 12, lineHeight: 16, color: H.text, fontWeight: "500" },
 
   list: { marginTop: 8, backgroundColor: H.card, borderRadius: R.card, borderWidth: 1, borderColor: H.border, overflow: "hidden" },
