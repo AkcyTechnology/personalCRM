@@ -933,6 +933,7 @@ const styles = StyleSheet.create({
 
   tabsWrap: {
     marginTop: 18,
+    marginBottom: 16,
     backgroundColor: colors.primarySoft,
     borderRadius: 18,
     padding: 5,

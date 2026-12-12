@@ -280,7 +280,7 @@ const s = StyleSheet.create({
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   currentText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.text },
 
-  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10, marginBottom: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10, marginTop: 14, marginBottom: 12 },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardIcon: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   cardTitle: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.text },
