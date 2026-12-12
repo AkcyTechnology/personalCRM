@@ -29,7 +29,8 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.WRITE_CALENDAR"
       ]
     },
     "web": {
@@ -90,7 +91,13 @@
       ],
       "expo-image",
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Connectly reads your calendar only on your phone, to suggest logging a catch-up after a meeting. Nothing leaves your device."
+        }
+      ]
     ],
     "locales": {
       "en": "./locales/en.json",

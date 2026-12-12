@@ -5,6 +5,7 @@ import { celebrate } from "../components/Celebration";
 import { hapticSuccess } from "../utils/haptics";
 import { peopleThisWeek, treeState, TREE_STAGES, weeklyStreak } from "../utils/engagement";
 import { markGlow } from "./glow";
+import { loadSettings } from "../data/userSettings";
 import { bucket, track } from "../utils/analytics";
 import { t } from "../i18n";
 import { askNextStep, dismissNextStep } from "../components/NextStep";
@@ -69,15 +70,18 @@ export async function logMoment(
       );
     }
     onChange?.(saved);
+    // After the celebration: "Bir sonraki adım ne?" (unless turned off).
+    const askNext = saved && (await loadSettings()).askNextStep !== false;
+    const askTimer = askNext ? setTimeout(() => askNextStep(saved!), 1900) : null;
     setTimeout(() => {
       showUndoToast(t("Görüşme kaydedildi"), async () => {
+        // Undo before or after the prompt shows: it never stays for an undone moment.
+        if (askTimer) clearTimeout(askTimer);
         dismissNextStep();
         const restored = await updateContact(contact.id!, snapshot);
         onChange?.(restored);
       });
     }, 1600);
-    // After the celebration: "Bir sonraki adım ne?"
-    if (saved) setTimeout(() => askNextStep(saved), 1900);
     return saved;
   } catch {
     showToast(t("Kaydedilemedi. Lütfen tekrar dene."));

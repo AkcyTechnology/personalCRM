@@ -36,6 +36,8 @@ import Avatar from "../components/Avatar";
 import AvatarPicker from "../components/AvatarPicker";
 import ContactReminders from "../components/ContactReminders";
 import { NextStepCard, onNextStepChange } from "../components/NextStep";
+import { setStage } from "../data/contacts";
+import { STAGES } from "./PipelineScreen";
 import { confirmDialog } from "../utils/confirm";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PersonDetail">;
@@ -125,6 +127,7 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [globalThreshold, setGlobalThreshold] = useState(14);
+  const [business, setBusiness] = useState(false);
   const [intervalPickerOpen, setIntervalPickerOpen] = useState(false);
   const [healthInfoOpen, setHealthInfoOpen] = useState(false);
   const [composerVisible, setComposerVisible] = useState(false);
@@ -138,7 +141,7 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
   useEffect(() => onNextStepChange((c) => { if (c.id && c.id === contact.id) setContact(c as EditableContact); }), [contact.id]);
 
   useEffect(() => {
-    loadSettings().then((s) => setGlobalThreshold(s.reachOutThresholdDays || 14));
+    loadSettings().then((s) => { setGlobalThreshold(s.reachOutThresholdDays || 14); setBusiness(s.businessMode === true); });
     // Başka bir ekranda/bildirimde yapılan değişiklikleri yakala
     if (initialContact.id) {
       getContact(initialContact.id).then((fresh) => fresh && setContact(fresh as EditableContact));
@@ -456,6 +459,33 @@ export default function PersonDetailScreen({ navigation, route }: Props) {
         </View>
 
         <NextStepCard contact={contact} onChange={(c) => setContact(c as EditableContact)} />
+
+        {business ? (
+          <View style={styles.stageCard}>
+            <Text style={styles.stageTitle}>{t("Fırsat aşaması")}</Text>
+            <View style={styles.stageRow} accessibilityRole="radiogroup">
+              {STAGES.map((st) => {
+                const on = contact.stage === st.key;
+                return (
+                  <TouchableOpacity
+                    key={st.key}
+                    style={[styles.stageChip, on && { backgroundColor: st.color, borderColor: st.color }]}
+                    onPress={async () => {
+                      if (!contact.id) return;
+                      const saved = await setStage(contact.id, on ? undefined : st.key);
+                      if (saved) setContact(saved as EditableContact);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Ionicons name={st.icon} size={14} color={on ? "#FFFFFF" : colors.textSub} />
+                    <Text style={[styles.stageText, on && { color: "#FFFFFF" }]}>{t(st.label)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.tabsWrap}>
           <TabButton title={t("Geçmiş")} active={activeTab === "timeline"} onPress={() => setActiveTab("timeline")} />
@@ -853,6 +883,11 @@ const styles = StyleSheet.create({
   },
   name: { marginTop: 14, fontSize: 25, fontWeight: "900", color: TEXT, textAlign: "center" },
   subtitle: { marginTop: 5, color: MUTED, fontSize: 13, textAlign: "center" },
+  stageCard: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10, marginBottom: 12 },
+  stageTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
+  stageRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  stageChip: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
+  stageText: { fontSize: 13, fontWeight: "600", color: colors.textSub },
   pillRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 },
   freqPill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.primarySoft },
   freqText: { fontSize: 13, fontWeight: "600", color: colors.primary },

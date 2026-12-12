@@ -30,6 +30,8 @@ type Props = {
   /** Edit mode: prefill an existing moment. */
   initialNote?: string;
   initialDate?: string;
+  /** New moment on a given day (e.g. a calendar meeting), not edit mode. */
+  presetDate?: string;
   /** Edit mode: shows a delete button. */
   onDelete?: () => void;
   onClose: () => void;
@@ -37,7 +39,7 @@ type Props = {
 };
 
 /** "Görüştüm" sheet: pick how you got in touch, optionally add a note. */
-export default function LogInteractionModal({ visible, contactName, initialType = "other", initialNote, initialDate, onDelete, onClose, onSave }: Props) {
+export default function LogInteractionModal({ visible, contactName, initialType = "other", initialNote, initialDate, presetDate, onDelete, onClose, onSave }: Props) {
   const editing = initialDate !== undefined;
   const [type, setType] = useState<InteractionType>(initialType);
   const [note, setNote] = useState("");
@@ -47,9 +49,9 @@ export default function LogInteractionModal({ visible, contactName, initialType 
     if (visible) {
       setType(initialType);
       setNote(initialNote ?? "");
-      setDate(initialDate ?? todayISO());
+      setDate(initialDate ?? presetDate ?? todayISO());
     }
-  }, [visible, initialType, initialNote, initialDate]);
+  }, [visible, initialType, initialNote, initialDate, presetDate]);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

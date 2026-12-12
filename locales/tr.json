@@ -2,6 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Connectly",
     "NSContactsUsageDescription": "Seçtiğin kişileri Connectly'ye eklemek için rehberine erişiyoruz. Rehberin cihazından dışarı gönderilmez.",
-    "NSFaceIDUsageDescription": "Uygulama kilidini Face ID ile açabilmen için kullanılır."
+    "NSFaceIDUsageDescription": "Uygulama kilidini Face ID ile açabilmen için kullanılır.",
+    "NSCalendarsUsageDescription": "Toplantıdan sonra görüşmeyi kaydetmeni önermek için takvimini yalnızca telefonunda okuruz. Hiçbir şey cihazından çıkmaz.",
+    "NSCalendarsFullAccessUsageDescription": "Toplantıdan sonra görüşmeyi kaydetmeni önermek için takvimini yalnızca telefonunda okuruz. Hiçbir şey cihazından çıkmaz."
   }
 }

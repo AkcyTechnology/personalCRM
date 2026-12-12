@@ -162,3 +162,49 @@ export function badges(contacts: ContactForm[], weeklyGoal: number, now: Date = 
     b("tree", "Ağaç", "Fidan aşaması", "git-branch-outline", tree.stage, 2),
   ];
 }
+
+// ── Agenda ───────────────────────────────────────────────────────────────────
+
+export type AgendaItem = {
+  key: string;
+  date: string;
+  kind: "next" | "reminder" | "birthday" | "special";
+  contact: ContactForm;
+  title: string;
+  time?: string;
+  reminderId?: string;
+};
+
+/**
+ * Everything dated for the coming days, by day: next steps, reminders,
+ * birthdays and special days. Late, still-open steps and reminders come
+ * first so nothing slips.
+ */
+export function agendaItems(contacts: ContactForm[], now: Date = new Date(), days = 30): { late: AgendaItem[]; byDay: [string, AgendaItem[]][] } {
+  const today = toISODate(now);
+  const end = toISODate(addDays(parseISODate(today)!, days - 1));
+  const late: AgendaItem[] = [];
+  const all: AgendaItem[] = [];
+  for (const c of contacts) {
+    for (const r of c.reminders ?? []) {
+      if (r.done) continue;
+      const item: AgendaItem = { key: `r-${c.id}-${r.id}`, date: r.date, kind: r.next ? "next" : "reminder", contact: c, title: r.note, time: r.time, reminderId: r.id };
+      if (r.date < today) late.push(item);
+      else if (r.date <= end) all.push(item);
+    }
+    const b = nextBirthday(c.birthday, now);
+    if (b) {
+      const iso = toISODate(b);
+      if (iso <= end) all.push({ key: `b-${c.id}`, date: iso, kind: "birthday", contact: c, title: "" });
+    }
+    for (const d of c.specialDays ?? []) {
+      const n = nextBirthday(d.date, now);
+      if (n && toISODate(n) <= end) all.push({ key: `s-${c.id}-${d.id}`, date: toISODate(n), kind: "special", contact: c, title: d.label });
+    }
+  }
+  const order = { next: 0, reminder: 1, birthday: 2, special: 3 } as const;
+  const sort = (a: AgendaItem, b: AgendaItem) => a.date.localeCompare(b.date) || order[a.kind] - order[b.kind] || (a.time ?? "").localeCompare(b.time ?? "");
+  const groups = new Map<string, AgendaItem[]>();
+  for (const it of all.sort(sort)) groups.set(it.date, [...(groups.get(it.date) ?? []), it]);
+  return { late: late.sort(sort), byDay: [...groups.entries()] };
+}

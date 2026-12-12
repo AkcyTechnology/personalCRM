@@ -119,11 +119,22 @@ fs.mkdirSync(OUT, { recursive: true });
     await step("log: undo toast shown", () => text("Geri al").waitFor({ timeout: 5000 }));
     await shot("04-undo-toast");
     await step("log: undo restores due state", async () => { await click(text("Geri al")); await text("Görüşmek isteyebileceğin biri var").waitFor({ timeout: 4000 }); });
+    await step("next step: no prompt for an undone moment", async () => {
+      await page.waitForTimeout(1200);
+      if (await page.getByText("Bir sonraki adım ne?", { exact: true }).locator("visible=true").count()) throw new Error("next-step prompt shown after undo");
+    });
     await step("log: log again", async () => {
       await click(label_("Ahmet Yılmaz ile görüştüm"));
       await label_("Görüşme notu").fill("Kahve içtik");
       await click(label_("Görüşmeyi kaydet"));
       await text("Bugün her şey yolunda ✓").waitFor({ timeout: 4000 });
+    });
+    await step("next step: asked after logging, saved for tomorrow", async () => {
+      await text("Bir sonraki adım ne?").waitFor({ timeout: 5000 });
+      await label_("Sıradaki adım").fill("Teklif için ara");
+      await click(vis(page.getByRole("radio", { name: "Yarın" })));
+      await click(vis(page.getByRole("button", { name: "Kaydet" })));
+      await text("Sıradaki adım kaydedildi").waitFor({ timeout: 3000 });
     });
     await shot("05-home-done");
 
@@ -165,6 +176,9 @@ fs.mkdirSync(OUT, { recursive: true });
     await step("detail: history shows note", async () => {
       await click(vis(page.getByLabel(/^Ahmet Yılmaz, Arkadaş/)));
       await vis(page.getByText(/Kahve içtik/)).waitFor({ timeout: 4000 });
+      // The next step set after logging shows on the person's page, with a frequency tag.
+      await text("Teklif için ara").waitFor({ timeout: 3000 });
+      await vis(page.getByLabel(/^Görüşme sıklığı: /)).waitFor({ timeout: 3000 });
     });
     await shot("07-detail");
     await step("detail: back", () => click(label_("Geri")));

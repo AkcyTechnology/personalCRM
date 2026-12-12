@@ -178,6 +178,8 @@ export function sanitizePortableSettings(raw: unknown): Partial<UserSettings> {
   put("quietEnd", int(s.quietEnd, 0, 23));
   put("quietHoursEnabled", bool(s.quietHoursEnabled));
   put("haptics", bool(s.haptics));
+  put("businessMode", bool(s.businessMode));
+  put("askNextStep", bool(s.askNextStep));
   put("notif_birthday", bool(s.notif_birthday));
   put("notif_followUp", bool(s.notif_followUp));
   put("notif_weeklySummary", bool(s.notif_weeklySummary));

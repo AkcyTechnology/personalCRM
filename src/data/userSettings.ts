@@ -50,6 +50,12 @@ export type UserSettings = {
   address?: string;
   /** Which details the card and its QR code share. */
   cardShow?: CardShow;
+  /** Suggest logging a catch-up after a calendar meeting (reads the calendar on the phone). */
+  calendarSuggest?: boolean;
+  /** After logging a moment, ask for the next step (default on). */
+  askNextStep?: boolean;
+  /** Business mode: opportunity pipeline (Tanıştık → Görüştük → Teklif → Kazanıldı). */
+  businessMode?: boolean;
 };
 
 export type CardShow = { phone: boolean; email: boolean; city: boolean; website: boolean; linkedin: boolean; address: boolean };

@@ -21,6 +21,8 @@ import LegalScreen from "../screens/LegalScreen";
 import ShuffleScreen from "../screens/ShuffleScreen";
 import StoryScreen from "../screens/StoryScreen";
 import { loadSettings } from "../data/userSettings";
+import AgendaScreen from "../screens/AgendaScreen";
+import PipelineScreen from "../screens/PipelineScreen";
 import { colors } from "../theme/colors";
 
 export type RootStackParamList = {
@@ -43,6 +45,8 @@ export type RootStackParamList = {
   Legal:                   { doc: "privacy" | "terms" };
   Shuffle:                 undefined;
   Story:                   undefined;
+  Agenda:                  undefined;
+  Pipeline:                undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -86,6 +90,8 @@ export default function RootNavigator() {
       <Stack.Screen name="BusinessCard"          component={BusinessCardScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Legal"                 component={LegalScreen} />
       <Stack.Screen name="Shuffle"               component={ShuffleScreen} options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
+      <Stack.Screen name="Agenda"                component={AgendaScreen} />
+      <Stack.Screen name="Pipeline"              component={PipelineScreen} />
       <Stack.Screen name="Story"                 component={StoryScreen} options={{ presentation: "fullScreenModal", animation: "fade" }} />
     </Stack.Navigator>
   );

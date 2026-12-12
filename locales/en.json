@@ -2,6 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Connectly",
     "NSContactsUsageDescription": "Connectly reads your contacts only to add the people you choose. Your address book never leaves your phone.",
-    "NSFaceIDUsageDescription": "Used so you can unlock the app with Face ID."
+    "NSFaceIDUsageDescription": "Used so you can unlock the app with Face ID.",
+    "NSCalendarsUsageDescription": "Connectly reads your calendar only on your phone, to suggest logging a catch-up after a meeting. Nothing leaves your device.",
+    "NSCalendarsFullAccessUsageDescription": "Connectly reads your calendar only on your phone, to suggest logging a catch-up after a meeting. Nothing leaves your device."
   }
 }

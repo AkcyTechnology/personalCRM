@@ -21,6 +21,7 @@ import { showToast } from "../components/Toast";
 import { GOALS } from "../data/goals";
 import GoalIcon from "../components/GoalIcon";
 import { hapticTap } from "../utils/haptics";
+import { calendarAvailable, requestCalendarAccess } from "../utils/calendarSuggest";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const TEAL      = colors.primary;
@@ -50,6 +51,9 @@ export default function AccountSettingsScreen({ navigation }: any) {
   const [themeOpen,      setThemeOpen]      = useState(false);
   const [theme,          setTheme]          = useState<"system" | "light" | "dark">("system");
   const [haptics,        setHaptics]        = useState(true);
+  const [calSuggest,     setCalSuggest]     = useState(false);
+  const [business,       setBusiness]       = useState(false);
+  const [askNext,        setAskNext]        = useState(true);
   const [goals,          setGoals]          = useState<string[]>([]);
   const [purposesOpen,   setPurposesOpen]   = useState(false);
 
@@ -61,6 +65,9 @@ export default function AccountSettingsScreen({ navigation }: any) {
         setLanguage(s.language || "system");
         setTheme(s.theme || "system");
         setHaptics(s.haptics !== false);
+        setCalSuggest(s.calendarSuggest === true);
+        setBusiness(s.businessMode === true);
+        setAskNext(s.askNextStep !== false);
         setGoals(s.goals || []);
       });
     }, [])
@@ -219,6 +226,72 @@ export default function AccountSettingsScreen({ navigation }: any) {
               trackColor={{ false: colors.border, true: colors.primary }}
               thumbColor={colors.white}
               accessibilityLabel={t("Titreşim")}
+            />
+          </View>
+
+          <View style={[styles.rowItem, styles.rowBorder]}>
+            <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="flag-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowInfo}>
+              <Text style={styles.rowTitle}>{t("Sıradaki adımı sor")}</Text>
+              <Text style={styles.rowSub}>{t("Görüşme kaydettikten sonra \"Bir sonraki adım ne?\" diye sorar.")}</Text>
+            </View>
+            <Switch
+              value={askNext}
+              onValueChange={async (v) => { setAskNext(v); await updateSettings({ askNextStep: v }); }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+              accessibilityLabel={t("Sıradaki adımı sor")}
+            />
+          </View>
+
+          <View style={[styles.rowItem, styles.rowBorder]}>
+            <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowInfo}>
+              <Text style={styles.rowTitle}>{t("Takvimden görüşme öner")}</Text>
+              <Text style={styles.rowSub}>
+                {calendarAvailable()
+                  ? t("Takvimindeki bir toplantı bitince \"görüştün mü?\" diye sorar. Takvimin telefonundan çıkmaz.")
+                  : t("Bu özellik yalnızca telefon uygulamasında çalışır.")}
+              </Text>
+            </View>
+            <Switch
+              value={calSuggest}
+              disabled={!calendarAvailable()}
+              onValueChange={async (v) => {
+                if (v && !(await requestCalendarAccess())) {
+                  showToast(t("Takvim izni verilmedi."));
+                  return;
+                }
+                setCalSuggest(v);
+                await updateSettings({ calendarSuggest: v });
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+              accessibilityLabel={t("Takvimden görüşme öner")}
+            />
+          </View>
+
+          <View style={[styles.rowItem, styles.rowBorder]}>
+            <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="briefcase-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowInfo}>
+              <Text style={styles.rowTitle}>{t("İş modu")}</Text>
+              <Text style={styles.rowSub}>{t("Fırsat hattı: Tanıştık → Görüştük → Teklif → Kazanıldı")}</Text>
+            </View>
+            <Switch
+              value={business}
+              onValueChange={async (v) => {
+                setBusiness(v);
+                await updateSettings({ businessMode: v });
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+              accessibilityLabel={t("İş modu")}
             />
           </View>
 

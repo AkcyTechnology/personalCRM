@@ -35,10 +35,11 @@ import { InfoSheet, MomentTimeline, PillButton, PlanSheet, SectionHeader, LinkBu
 import { todayList, dueLabel } from "../utils/nextStep";
 import { completeNextStep } from "../data/contacts";
 import { askNextStep } from "../components/NextStep";
+import { dismissSuggestion, recentMeetingSuggestions, type MeetingSuggestion } from "../utils/calendarSuggest";
 import { firstNameOf, nextDays, recentMoments, trName, weekPlans, type Plan } from "../utils/homeData";
 import { reasonText } from "./ShuffleScreen";
 import { track } from "../utils/analytics";
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -70,6 +71,10 @@ export default function HomeScreen({ navigation }: any) {
   const [composerTarget, setComposerTarget] = useState<ContactForm | null>(null);
   const [helloTarget, setHelloTarget] = useState<ContactForm | null>(null);
   const [logTarget, setLogTarget] = useState<ContactForm | null>(null);
+  // A calendar meeting being confirmed: its day and event id (logged only on save).
+  const [logPreset, setLogPreset] = useState<{ date: string; eventId: string } | null>(null);
+  const [business, setBusiness] = useState(false);
+  const [meetings, setMeetings] = useState<MeetingSuggestion[]>([]);
   const [healthInfoOpen, setHealthInfoOpen] = useState(false);
   const [treeInfoOpen, setTreeInfoOpen] = useState(false);
   const [detail, setDetail] = useState<null | "goal" | "streak">(null);
@@ -86,6 +91,9 @@ export default function HomeScreen({ navigation }: any) {
         setThreshold(s.reachOutThresholdDays || 14);
         setWeeklyGoal(s.weeklyGoal || 3);
         setUserName(s.userName || "");
+        setBusiness(s.businessMode === true);
+        if (s.calendarSuggest) recentMeetingSuggestions(c).then(setMeetings);
+        else setMeetings([]);
         setLoaded(true);
       });
       return subscribeContacts(setContacts);
@@ -224,6 +232,39 @@ export default function HomeScreen({ navigation }: any) {
             </Appear>
           ) : null}
 
+          {/* ── After a calendar meeting: "X ile görüştün mü?" (logged only if confirmed) ── */}
+          {meetings.slice(0, 2).map((m) => (
+            <View key={m.eventId} style={styles.meetCard}>
+              <View style={styles.meetHead}>
+                <Ionicons name="calendar-outline" size={18} color={H.primary} />
+                <Text style={styles.meetKicker} numberOfLines={1}>
+                  {`${m.title} · ${m.start.toLocaleDateString(locale(), { weekday: "short" })} ${m.start.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}`}
+                </Text>
+              </View>
+              <View style={styles.meetBody}>
+                <Avatar name={m.contact.fullName} avatarId={m.contact.avatarId} size={40} />
+                <Text style={[styles.name, { flex: 1 }]}>{t("{name} ile görüştün mü?", { name: m.contact.fullName })}</Text>
+              </View>
+              <View style={styles.meetActions}>
+                <TouchableOpacity
+                  style={styles.secondaryBtn}
+                  onPress={async () => { await dismissSuggestion(m.eventId); setMeetings((x) => x.filter((y) => y.eventId !== m.eventId)); }}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.secondaryBtnText}>{t("Hayır")}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.primaryBtn, { flex: 1 }]}
+                  onPress={() => { setLogPreset({ date: m.date, eventId: m.eventId }); setLogTarget(m.contact); }}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name="checkmark" size={18} color={H.onPrimary} />
+                  <Text style={styles.primaryBtnText}>{t("Evet, kaydet")}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+
           {/* ── Today's next steps (due today or late) ── */}
           {data.todo.length > 0 ? (
             <Appear index={1}>
@@ -326,11 +367,29 @@ export default function HomeScreen({ navigation }: any) {
             </View>
           </Appear>
 
+          {business ? (
+            <TouchableOpacity style={styles.pipeCard} onPress={() => navigation.navigate("Pipeline")} accessibilityRole="button" accessibilityLabel={t("Fırsat hattı")}>
+              <View style={styles.tileIcon}><Ionicons name="briefcase-outline" size={20} color={H.primary} /></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.tileTitle}>{t("Fırsat hattı")}</Text>
+                <Text style={styles.meta}>
+                  {t("{open} açık · {won} kazanıldı", { open: contacts.filter((c) => c.stage && c.stage !== "won").length, won: contacts.filter((c) => c.stage === "won").length })}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+          ) : null}
+
           {/* ── Upcoming plans this week ── */}
           <Appear index={4}>
             <SectionHeader
               title={t("Yaklaşan planlar")}
-              right={<PillButton icon="add" label={t("Plan ekle")} onPress={() => { setPlanDay(selectedDay); setPlanOpen(true); }} />}
+              right={
+                <View style={styles.headActions}>
+                  <LinkButton label={t("Ajanda")} onPress={() => navigation.navigate("Agenda")} />
+                  <PillButton icon="add" label={t("Plan ekle")} onPress={() => { setPlanDay(selectedDay); setPlanOpen(true); }} />
+                </View>
+              }
             />
             <WeekStrip days={data.week} marked={new Set(data.plans.map((p) => p.date))} selected={selectedDay} onSelect={setSelectedDay} />
             <PlansList
@@ -450,10 +509,18 @@ export default function HomeScreen({ navigation }: any) {
       <LogInteractionModal
         visible={!!logTarget}
         contactName={logTarget?.fullName ?? ""}
-        onClose={() => setLogTarget(null)}
+        initialType={logPreset ? "meeting" : "other"}
+        presetDate={logPreset?.date}
+        onClose={() => { setLogTarget(null); setLogPreset(null); }}
         onSave={(type, note, date) => {
           const target = logTarget;
+          const preset = logPreset;
           setLogTarget(null);
+          setLogPreset(null);
+          if (preset) {
+            dismissSuggestion(preset.eventId);
+            setMeetings((x) => x.filter((y) => y.eventId !== preset.eventId));
+          }
           if (target) logMoment(target, type, note, date, () => reload());
         }}
       />
@@ -726,6 +793,13 @@ const styles = StyleSheet.create({
   planRow: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 8 },
 
   face: { width: 68, alignItems: "center", gap: 4 },
+  headActions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  meetCard: { backgroundColor: colors.primarySoft, borderRadius: 14, borderWidth: 1, borderColor: colors.primaryBorder, padding: 14, gap: 10 },
+  meetHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  meetKicker: { flex: 1, fontSize: 13, fontWeight: "600", color: H.sub },
+  meetBody: { flexDirection: "row", alignItems: "center", gap: 12 },
+  meetActions: { flexDirection: "row", gap: 10 },
+  pipeCard: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, backgroundColor: H.card, borderWidth: 1, borderColor: H.border },
   todoRow: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6 },
   todoMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   todoCheck: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colors.primaryBorder, alignItems: "center", justifyContent: "center" },

@@ -35,7 +35,7 @@ const people = [
   await step("home: streak tile sheet", async () => { await vis(p.getByLabel(/^Görüşme serisi: /)).click(); await txt("En uzun serin: 2 hafta").waitFor({ timeout: 3000 }).catch(() => txt("Bu hafta görüşme kaydettin").waitFor({ timeout: 2000 })); await close(); });
   await step("home: tree sheet", async () => { await vis(p.getByLabel(/^Bağ ağacın: /)).click(); await txt("Bağ ağacın nasıl büyür?").waitFor({ timeout: 3000 }); await txt("Tamam").click(); });
   await step("home: spark chip opens composer", async () => { await vis(p.getByLabel(/Berrin/)).click(); await txt("Mesaj hazırla").waitFor({ timeout: 3000 }); await close(); });
-  await step("home: week strip selects a day and filters", async () => { await vis(p.getByRole("tab").filter({ hasText: "23" })).click(); await p.waitForTimeout(300); });
+  await step("home: week strip selects a day and filters", async () => { await p.getByRole("tab").locator("visible=true").nth(2).click(); await p.waitForTimeout(300); });
   await step("home: Plan ekle → person → save reminder → appears", async () => {
     await vis(p.getByRole("button", { name: "Plan ekle" })).click();
     await txt("Kiminle görüşmeyi planlıyorsun?").waitFor({ timeout: 3000 });
