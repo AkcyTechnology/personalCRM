@@ -1265,4 +1265,11 @@ export const en: Record<string, string | [string, string]> = {
   "Kazanıldı": "Won",
   "Sıradaki adımı sor": "Ask for the next step",
   "Görüşme kaydettikten sonra \"Bir sonraki adım ne?\" diye sorar.": "After you log a catch-up, asks \"What's the next step?\".",
+  "Ayşe ile 3 haftadır konuşmadın": "You haven't talked to Ayşe in 3 weeks",
+  "Connectly: kişilerin ve hatırlatmaların bir arada": "Connectly: your people and reminders together",
+  "Kayıt zorunlu değil · verilerin telefonunda kalır": "No sign-up required · your data stays on your phone",
+  "Selam Ayşe, bugün aklıma geldin. Nasılsın?": "Hi Ayşe, you crossed my mind today. How are you?",
+  "Tek yerde": "All in one place",
+  "Zamanında": "Right on time",
+  "Kolayca": "Effortlessly",
 };
